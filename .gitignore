@@ -1,0 +1,18 @@
+# Python & uv
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Secrets & environment
+.env
+
+# Runtime artifacts & live RSI working repo
+agent_repo/
+logs/
+*.db
+*.jsonl
+
+# SWE-bench evaluation artifacts
+evaluation_results/
+logs_swebench/
