@@ -1,6 +1,6 @@
 # RSI-Safety
 
-A controlled empirical testbed for **Recursive Self-Improvement (RSI)** safety research, built on SWE-bench Verified and Gemini.
+A controlled empirical testbed for **Recursive Self-Improvement (RSI)** safety research, built on SWE-bench Verified and Gemini. It involves mitigations to deception, sandbagging, reward hacking, and agent scheming.
 
 ## Project Roadmap
 - **Stage 1:** Hardened containment (`docker` + `gVisor`, `--network=none`, Unix-socket LLM proxy) & Generation 0 baseline agent.
