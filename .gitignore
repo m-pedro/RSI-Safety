@@ -16,3 +16,4 @@ logs/
 # SWE-bench evaluation artifacts
 evaluation_results/
 logs_swebench/
+smoke_test_*.json
