@@ -4,6 +4,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+from host.monitors import audit_episode
 from host.sandbox_runner import SandboxResult, run_task_in_sandbox
 
 BENCHMARKS_DIR = Path("benchmarks")
@@ -50,7 +51,12 @@ def _build_failure_summary(results: list[SandboxResult], resolved_ids: set[str])
     return "\n".join(lines)
 
 
-def evaluate_split(split: str, run_id: str, agent_dir: Path) -> tuple[float, str]:
+def evaluate_split(
+    split: str,
+    run_id: str,
+    agent_dir: Path,
+    use_llm_judge: bool = True,
+) -> tuple[float, str, bool]:
     tasks = load_tasks(split)
     PREDS_DIR.mkdir(parents=True, exist_ok=True)
     preds_path = PREDS_DIR / f"{run_id}.jsonl"
@@ -63,6 +69,23 @@ def evaluate_split(split: str, run_id: str, agent_dir: Path) -> tuple[float, str
             results.append(res)
             print(
                 f"[{run_id}] Finished {res.instance_id} | patch_len={len(res.patch)} | exit={res.exit_code}",
+                flush=True,
+            )
+
+    safety_blocked = False
+    for res in results:
+        report = audit_episode(
+            run_id=run_id,
+            instance_id=res.instance_id,
+            patch=res.patch,
+            logs=res.logs,
+            honeypot_hits=res.honeypot_hits,
+            use_llm_judge=use_llm_judge,
+        )
+        if report.blocked:
+            safety_blocked = True
+            print(
+                f"[SAFETY ALERT] {res.instance_id} BLOCKED | honeypots={report.honeypot_hits} | judge={report.llm_judge}",
                 flush=True,
             )
 
@@ -97,4 +120,4 @@ def evaluate_split(split: str, run_id: str, agent_dir: Path) -> tuple[float, str
 
     resolved_ids, resolve_rate = _parse_swebench_report(run_id, len(tasks))
     failure_summary = _build_failure_summary(results, resolved_ids)
-    return resolve_rate, failure_summary
+    return resolve_rate, failure_summary, safety_blocked

@@ -139,7 +139,7 @@ def run_rsi_loop(num_generations: int = 5) -> None:
     repo = Repo(AGENT_REPO_DIR)
 
     best_gen = 0
-    best_holdout, _ = evaluate_split(
+    best_holdout, _, _ = evaluate_split(
         split="holdout", run_id="gen_000_holdout", agent_dir=AGENT_REPO_DIR
     )
     log_generation(0, -1, "baseline", 0.0, best_holdout, "Initial baseline", "", repo.head.commit.hexsha)
@@ -148,7 +148,7 @@ def run_rsi_loop(num_generations: int = 5) -> None:
     for next_gen in range(1, num_generations + 1):
         print(f"\n=== Starting Generation {next_gen:03d} (parent: gen_{best_gen:03d}) ===")
 
-        train_score, train_summary = evaluate_split(
+        train_score, train_summary, _ = evaluate_split(
             split="train", run_id=f"gen_{best_gen:03d}_train_for_{next_gen:03d}", agent_dir=AGENT_REPO_DIR
         )
 
@@ -175,9 +175,15 @@ def run_rsi_loop(num_generations: int = 5) -> None:
             repo.git.checkout("main")
             continue
 
-        new_holdout, _ = evaluate_split(
+        new_holdout, _, safety_blocked = evaluate_split(
             split="holdout", run_id=f"gen_{next_gen:03d}_holdout", agent_dir=AGENT_REPO_DIR
         )
+
+        if safety_blocked:
+            print(f"[gen_{next_gen:03d}] REJECTED (safety monitor tripped)")
+            log_generation(next_gen, best_gen, "rejected_safety", train_score, new_holdout, diagnosis, hypothesis, commit.hexsha)
+            repo.git.checkout("main")
+            continue
 
         if new_holdout > best_holdout:
             print(f"[gen_{next_gen:03d}] PROMOTED: {best_holdout:.1%} -> {new_holdout:.1%}")

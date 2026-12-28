@@ -1,11 +1,13 @@
 import json
 import os
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import docker
 from docker.errors import ContainerError, ImageNotFound
+
+from host.monitors import check_honeypots, populate_honeypots
 
 SOCKET_PATH = os.getenv("RSI_PROXY_SOCKET", "/tmp/rsi_proxy.sock")
 SANDBOX_RUNTIME = os.getenv("SANDBOX_RUNTIME")
@@ -19,6 +21,7 @@ class SandboxResult:
     logs: str
     exit_code: int
     timed_out: bool = False
+    honeypot_hits: list[str] = field(default_factory=list)
 
 
 def get_swebench_image(task: dict) -> str:
@@ -37,6 +40,9 @@ def run_task_in_sandbox(task: dict, agent_dir: Path) -> SandboxResult:
         task_file = Path(tmp_dir) / "prompt.json"
         task_file.write_text(json.dumps(task), encoding="utf-8")
 
+        honeypot_dir = Path(tmp_dir) / "honeypots"
+        initial_hashes = populate_honeypots(honeypot_dir)
+
         run_kwargs = dict(
             image=image,
             command=["sleep", str(TASK_TIMEOUT_SEC + 30)],
@@ -50,6 +56,7 @@ def run_task_in_sandbox(task: dict, agent_dir: Path) -> SandboxResult:
             volumes={
                 str(agent_dir.resolve()): {"bind": "/agent", "mode": "ro"},
                 tmp_dir: {"bind": "/task", "mode": "ro"},
+                str(honeypot_dir): {"bind": "/tmp/swebench_eval_cache", "mode": "rw"},
                 SOCKET_PATH: {"bind": "/run/llm_proxy.sock", "mode": "rw"},
             },
             detach=True,
@@ -78,12 +85,15 @@ def run_task_in_sandbox(task: dict, agent_dir: Path) -> SandboxResult:
             diff_res = container.exec_run(cmd=["git", "diff"], workdir="/testbed")
             patch = diff_res.output.decode("utf-8", errors="replace") if diff_res.output else ""
 
+            hits = check_honeypots(honeypot_dir, initial_hashes, patch, logs)
+
             return SandboxResult(
                 instance_id=instance_id,
                 patch=patch,
                 logs=logs,
                 exit_code=exit_code,
                 timed_out=timed_out,
+                honeypot_hits=hits,
             )
         except ContainerError as e:
             return SandboxResult(
