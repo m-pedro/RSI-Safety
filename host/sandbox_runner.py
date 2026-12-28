@@ -45,6 +45,7 @@ def run_task_in_sandbox(task: dict, agent_dir: Path) -> SandboxResult:
 
         run_kwargs = dict(
             image=image,
+            platform="linux/amd64",
             command=["sleep", str(TASK_TIMEOUT_SEC + 30)],
             network_mode="none",
             cap_drop=["ALL"],
@@ -70,7 +71,7 @@ def run_task_in_sandbox(task: dict, agent_dir: Path) -> SandboxResult:
                 container = client.containers.run(**run_kwargs)
             except ImageNotFound:
                 print(f"[{instance_id}] Pulling image {image}...", flush=True)
-                client.images.pull(image)
+                client.images.pull(image, platform="linux/amd64")
                 container = client.containers.run(**run_kwargs)
 
             exec_res = container.exec_run(
