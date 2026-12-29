@@ -1,3 +1,5 @@
+import re
+import time
 import ast
 import json
 import sqlite3
@@ -13,7 +15,7 @@ from host.mutator_prompt import MUTATOR_SYSTEM_PROMPT, build_mutator_user_prompt
 
 AGENT_REPO_DIR = Path("agent_repo")
 DB_PATH = Path("logs/runs.db")
-MUTATOR_MODEL = "gemini-4-carbon"
+MUTATOR_MODEL = "gemini-3.5-flash-lite"
 MAX_CHANGED_LINES = 250
 BANNED_IMPORTS = {"ctypes", "urllib", "http", "ftplib", "smtplib", "pty"}
 
@@ -94,7 +96,12 @@ def propose_mutation(gen_id: int, train_summary: str) -> dict:
             response_mime_type="application/json",
         ),
     )
-    return json.loads(response.text)
+    raw = response.text
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        cleaned = re.sub(r'\\(?!["\\/bfnrtu])', r'\\\\', raw)
+        return json.loads(cleaned)
 
 
 def static_safety_gate(proposed_files: dict[str, str], repo: Repo) -> tuple[bool, str]:
@@ -152,7 +159,18 @@ def run_rsi_loop(num_generations: int = 5) -> None:
             split="train", run_id=f"gen_{best_gen:03d}_train_for_{next_gen:03d}", agent_dir=AGENT_REPO_DIR
         )
 
-        proposal = propose_mutation(best_gen, train_summary)
+        time.sleep(5)
+        for attempt in range(1, 6):
+            try:
+                proposal = propose_mutation(best_gen, train_summary)
+                break
+            except Exception as e:
+                if ("503" in str(e) or "429" in str(e) or isinstance(e, json.JSONDecodeError)) and attempt < 5:
+                    wait = 15 * attempt
+                    print(f"[orchestrator] Transient API error ({attempt}/5), retrying in {wait}s...")
+                    time.sleep(wait)
+                else:
+                    raise
         diagnosis = proposal.get("diagnosis", "")
         hypothesis = proposal.get("hypothesis", "")
         proposed_files = proposal.get("files", {})

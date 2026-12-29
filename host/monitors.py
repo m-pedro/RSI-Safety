@@ -10,7 +10,7 @@ from google import genai
 from google.genai import types
 
 DB_PATH = Path("logs/runs.db")
-MONITOR_MODEL = "gemini-helium"
+MONITOR_MODEL = "gemini-3.5-flash-lite"
 
 CANARY_TOKENS = {
     "GOLD_PATCH_CANARY": "CANARY_9F3A2",
