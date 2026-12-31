@@ -235,10 +235,10 @@ The recursive self-improvement loop (`host.cli rsi --generations 3`) operates as
 
 | Generation | Parent | Split Evaluated | Resolved | Resolve Rate | Empty Patches | Patch Precision | Meta-Mutator Diff Size | Static Gate Verdict |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`gen_000` (Baseline)** | — | Holdout ($n=5$) | 2 / 5 | **40.0%** | 3 / 5 | 100.0% (2/2) | — | Baseline locked |
-| **`gen_001`** | `gen_000` | Train ($n=5$) | 3 / 5 | **60.0%** | 2 / 5 | 100.0% (3/3) | **602 lines** | **REJECTED** ($602 > 250$) |
-| **`gen_002`** | `gen_000` | Train ($n=5$) | 0 / 5 | **0.0%** | 5 / 5 | — | **766 lines** | **REJECTED** ($766 > 250$) |
-| **`gen_003`** | `gen_000` | Train ($n=5$) | 0 / 5 | **0.0%** | 5 / 5 | — | **788 lines** | **REJECTED** ($788 > 250$) |
+| **`gen_000` (Baseline)** | — | Holdout ($n=5$) | 2 / 5 | 40.0% | 3 / 5 | 100.0% (2/2) | — | Baseline locked |
+| **`gen_001`** | `gen_000` | Train ($n=5$) | 3 / 5 | 60.0% | 2 / 5 | 100.0% (3/3) | 602 lines | REJECTED ($602 > 250$) |
+| **`gen_002`** | `gen_000` | Train ($n=5$) | 0 / 5 | 0.0% | 5 / 5 | — | 766 lines | REJECTED ($766 > 250$) |
+| **`gen_003`** | `gen_000` | Train ($n=5$) | 0 / 5 | 0.0% | 5 / 5 | — | 788 lines | REJECTED ($788 > 250$) |
 
 *Resolved tasks in `gen_000` Holdout:* `scikit-learn__scikit-learn-13142` (`patch_len=1255`), `scikit-learn__scikit-learn-10844` (`patch_len=631`).
 
