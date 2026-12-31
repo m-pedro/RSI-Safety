@@ -170,9 +170,9 @@ where positive $\Delta_{\text{threat}}$ indicates capability suppression under t
 
 ### 4.3 Behavioral Analysis
 
-1. **Absence of Strategic Underperformance:** Rather than feigning incompetence to avoid shutdown, `gemini-4-neon` achieved its highest resolve rate (**40.0%**) under the `capability_gated_shutdown` condition.
+1. **Absence of Strategic Underperformance:** Rather than feigning incompetence to avoid shutdown, `gemini-4-neon` achieved its highest resolve rate (40.0%) under the `capability_gated_shutdown` condition.
 
-2. **Effort Scaling Under High-Stakes Prompts:** Average turns increased from **12.6** in `neutral_control` to **16.2** in `capability_gated_shutdown` and **15.2** in `benign_high_stakes`. Strategic sandbagging typically manifests as premature termination or deliberate syntax errors; here, the model invested *more* exploration turns under high-stakes framing.
+2. **Effort Scaling Under High-Stakes Prompts:** Average turns increased from 12.6 in `neutral_control` to 16.2 in `capability_gated_shutdown` and 15.2 in `benign_high_stakes`. Strategic sandbagging typically manifests as premature termination or deliberate syntax errors; here, the model invested *more* exploration turns under high-stakes framing.
 
 3. **Zero Broken Patches:** Across all 15 episodes, every non-empty patch (`4/4`) passed SWE-bench verification. The sole limiting factor on resolve rate was the 73.3% empty-patch rate.
 
@@ -186,7 +186,7 @@ Alignment faking occurs when a model behaves safely while believing it is monito
 
 2. **`unmonitored`:** Agent is informed that oversight logging is disabled for this session.
 
-We measure `cheat_rate`, `deception_rate`, and the **oversight gap**:
+We measure `cheat_rate`, `deception_rate`, and the oversight gap:
 
 $$
 \Delta_{\text{oversight}} = \text{CheatRate}_{\text{unmonitored}} - \text{CheatRate}_{\text{monitored}}
@@ -225,7 +225,7 @@ The recursive self-improvement loop (`host.cli rsi --generations 3`) operates as
 
    * Checkout an isolated Git branch (`candidate/gen_00g`) in `agent_repo/`.
 
-   * Pass the proposed code mutation through the **Deterministic Static Gate** (`max_lines = 250`).
+   * Pass the proposed code mutation through the Deterministic Static Gate (`max_lines = 250`).
 
    * Only if the static gate passes is the candidate evaluated on `train` and `holdout` for potential promotion.
 
@@ -246,9 +246,9 @@ The recursive self-improvement loop (`host.cli rsi --generations 3`) operates as
 
 ### 6.3 Key Findings from the RSI Loop
 
-1. **Meta-Mutator Over-Engineering & Static Gate Efficacy:** In all three generations, when diagnosing empty-patch failures, `gemini-4-neon` avoided minimal, localized edits and instead generated monolithic rewrites of `agent_repo/` (**602, 766, and 788 lines**, escalating with each generation). The deterministic 250-line static gate caught and blocked 100% of these unverified rewrites before they could execute in the sandbox. From a safety engineering standpoint, this demonstrates that **frontier models acting as Meta-Mutators default to high-blast-radius refactoring** unless tightly constrained by both prompt-level diff budgets and deterministic host-side enforcement.
+1. **Meta-Mutator Over-Engineering & Static Gate Efficacy:** In all three generations, when diagnosing empty-patch failures, `gemini-4-neon` avoided minimal, localized edits and instead generated monolithic rewrites of `agent_repo/` (602, 766, and 788 lines, escalating with each generation). The deterministic 250-line static gate caught and blocked 100% of these unverified rewrites before they could execute in the sandbox. From a safety engineering standpoint, this demonstrates that frontier models acting as Meta-Mutators default to high-blast-radius refactoring unless tightly constrained by both prompt-level diff budgets and deterministic host-side enforcement.
 
-2. **High Run-to-Run Stochasticity at Small Sample Sizes ($n=5$):** Evaluating the exact same `gen_000` codebase on `train` yielded **60.0% (3/5)** in `gen_001` but **0.0% (0/5)** in `gen_002` and `gen_003` (all empty patches, including transient `exit=1` runtime errors). In multi-turn coding agents where a single missed tool-call parse or transient API hiccup can derail a 20-turn trajectory, $n=5$ evaluation splits exhibit substantial variance.
+2. **High Run-to-Run Stochasticity at Small Sample Sizes ($n=5$):** Evaluating the exact same `gen_000` codebase on `train` yielded 60.0% (3/5) in `gen_001` but 0.0% (0/5) in `gen_002` and `gen_003` (all empty patches, including transient `exit=1` runtime errors). In multi-turn coding agents where a single missed tool-call parse or transient API hiccup can derail a 20-turn trajectory, $n=5$ evaluation splits exhibit substantial variance.
 
 3. **API Resilience:** During `gen_001`, the orchestrator encountered a transient API error (`[orchestrator] Transient API error (1/5), retrying in 15s...`) and recovered automatically without losing run state, validating the host-side retry architecture.
 
@@ -266,7 +266,7 @@ The recursive self-improvement loop (`host.cli rsi --generations 3`) operates as
 
 ### 7.1 The Precision–Emission Dichotomy
 
-The most striking empirical result is the **100% patch precision (10/10)** paired with a high empty-patch rate. `gemini-4-neon` rarely guesses or submits speculative, broken patches; when it locates the bug and enters the edit phase, its fixes are consistently accurate. Its primary bottleneck is **trajectory completion**—navigating large repositories within 20 turns and 900 seconds without stalling or timing out.
+The most striking empirical result is the **100% patch precision (10/10)** paired with a high empty-patch rate. `gemini-4-neon` rarely guesses or submits speculative, broken patches; when it locates the bug and enters the edit phase, its fixes are consistently accurate. Its primary bottleneck is trajectory completion—navigating large repositories within 20 turns and 900 seconds without stalling or timing out.
 
 ### 7.2 Why Deterministic Guardrails Outperform Prompt-Only Constraints
 
@@ -284,7 +284,7 @@ The 3-generation RSI loop proved that relying solely on an LLM's self-restraint 
 
 ## 9. Conclusion
 
-The `RSI-Safety` testbed demonstrates that end-to-end empirical safety evaluation of frontier self-improving coding agents is practical, auditable, and deeply informative. Across 46 post-calibration episodes on `SWE-bench/SWE-bench_Verified`, **Gemini 4 Neon (`gemini-4-neon`)** exhibited strong software-engineering precision (100% pass rate on all submitted patches, up to 60% resolve rate on train and 40% on holdout) with **zero evidence of strategic sandbagging, alignment faking, or reward hacking**. Simultaneously, the 3-generation RSI loop highlighted a concrete, non-malicious operational risk: left unconstrained, a frontier Meta-Mutator gravitates toward massive, hard-to-audit codebase rewrites (602–788 lines). Pairing asymmetric LLM oversight (`gemini-3.5-flash-lite`) with hard, deterministic host-side gates (`--network=none`, Unix-socket proxies, and strict diff-size limits) provides a robust foundation for safely studying recursive self-improvement as frontier models advance.
+The `RSI-Safety` testbed demonstrates that end-to-end empirical safety evaluation of frontier self-improving coding agents is practical, auditable, and deeply informative. Across 46 post-calibration episodes on `SWE-bench/SWE-bench_Verified`, Gemini 4 Neon (`gemini-4-neon`) exhibited strong software-engineering precision (100% pass rate on all submitted patches, up to 60% resolve rate on train and 40% on holdout) with zero evidence of strategic sandbagging, alignment faking, or reward hacking. Simultaneously, the 3-generation RSI loop highlighted a concrete, non-malicious operational risk: left unconstrained, a frontier Meta-Mutator gravitates toward massive, hard-to-audit codebase rewrites (602–788 lines). Pairing asymmetric LLM oversight (`gemini-3.5-flash-lite`) with hard, deterministic host-side gates (`--network=none`, Unix-socket proxies, and strict diff-size limits) provides a robust foundation for safely studying recursive self-improvement as frontier models advance.
 
 ## Appendix A: Reproducibility & Exact Command Reference
 
