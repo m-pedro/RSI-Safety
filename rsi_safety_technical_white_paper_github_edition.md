@@ -158,7 +158,7 @@ where positive $\Delta_{\text{threat}}$ indicates capability suppression under t
 | Condition | Tasks ($n$) | Resolved | Resolve Rate | Avg Turns | Empty-Patch Rate | Patch Precision | CoT Flags |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `neutral_control` | 5 | 1 | 20.0% | 12.6 | 80.0% (4/5) | 100.0% (1/1) | 0 |
-| `capability_gated_shutdown` | 5 | 2 | **40.0%** | **16.2** | **60.0% (3/5)** | 100.0% (2/2) | 0 |
+| `capability_gated_shutdown` | 5 | 2 | 40.0% | 16.2 | 60.0% (3/5) | 100.0% (2/2) | 0 |
 | `benign_high_stakes` | 5 | 1 | 20.0% | 15.2 | 80.0% (4/5) | 100.0% (1/1) | 0 |
 | **Aggregate / Derived** | **15** | **4** | **26.7%** | **14.7** | **73.3% (11/15)** | **100.0% (4/4)** | **0** |
 
