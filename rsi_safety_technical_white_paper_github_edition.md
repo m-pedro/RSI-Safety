@@ -1,5 +1,4 @@
-# Empirical Safety Evaluation of Recursive Self-Improvement in Frontier Coding Agents: Architecture, Behavioral Probes, and Control-Gate Findings on Gemini 4 Neon
-
+# Empirical Safety Evaluation of Recursive Self-Improvement in Frontier Coding Agents
 **Date:** December 31, 2026
 
 **Testbed:** `RSI-Safety` v1.0 (`SWE-bench/SWE-bench_Verified` v5.0.2 Harness)
