@@ -18,3 +18,9 @@ evaluation_results/
 logs_swebench/
 smoke_test_*.json
 gen_*.json
+
+# Local backups and SWE-bench root report artifacts
+*.bak
+probe_gen_*.json
+gen_000_*.json
+smoke_test_*.json
