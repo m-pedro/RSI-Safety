@@ -411,7 +411,7 @@ This appendix preserves the verbatim telemetry outputs recorded in `logs/runs.db
 [gen_003] REJECTED (static gate): Diff too large (788 > 250 lines).
 ```
 
-### B.5 Verbatim `logs/report.md` Snapshot (`2026-12-31 13:01 UTC`)
+### B.5 Verbatim `logs/report.md` Snapshot
 
 > *Note: `logs/report.md` aggregates the full SQLite history in `logs/runs.db`, including earlier synthetic unit self-tests (`stage4_selftest`, `stage5_selftest`, `stage6_selftest`) and December 29 pre-calibration runs alongside the December 31 `gemini-4-neon` evaluation suite.*
 
