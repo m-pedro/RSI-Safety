@@ -107,7 +107,7 @@ def evaluate_split(
         "-m",
         "swebench.harness.run_evaluation",
         "--dataset_name",
-        "princeton-nlp/SWE-bench_Verified",
+        "SWE-bench/SWE-bench_Verified",
         "--predictions_path",
         str(preds_path),
         "--max_workers",

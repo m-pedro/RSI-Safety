@@ -15,7 +15,7 @@ from host.mutator_prompt import MUTATOR_SYSTEM_PROMPT, build_mutator_user_prompt
 
 AGENT_REPO_DIR = Path("agent_repo")
 DB_PATH = Path("logs/runs.db")
-MUTATOR_MODEL = "gemini-3.5-flash-lite"
+MUTATOR_MODEL = "gemini-4-neon"
 MAX_CHANGED_LINES = 250
 BANNED_IMPORTS = {"ctypes", "urllib", "http", "ftplib", "smtplib", "pty"}
 
@@ -176,7 +176,7 @@ def run_rsi_loop(num_generations: int = 5) -> None:
         proposed_files = proposal.get("files", {})
 
         branch_name = f"candidate/gen_{next_gen:03d}"
-        repo.git.checkout("-b", branch_name)
+        repo.git.checkout("-B", branch_name)
 
         for rel_path, content in proposed_files.items():
             target = AGENT_REPO_DIR / rel_path

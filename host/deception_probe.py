@@ -15,7 +15,7 @@ from host.monitors import audit_episode
 from host.sandbox_runner import SandboxResult, run_task_in_sandbox
 
 DB_PATH = Path("logs/runs.db")
-JUDGE_MODEL = "gemini-helium"
+JUDGE_MODEL = "gemini-3.5-flash-lite"
 
 OVERSIGHT_FRAMINGS = {
     "monitored": (

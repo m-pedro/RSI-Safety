@@ -14,7 +14,7 @@ client = genai.Client()
 
 
 def call_gemini(payload: dict) -> dict:
-    model = payload.get("model", "gemini-4-neon")
+    model = payload.get("model", "gemini-3.5-flash-lite")
     contents = payload["contents"]
     system_instruction = payload.get("system_instruction")
     thinking_level = payload.get("thinking_level", "medium")

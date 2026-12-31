@@ -11,7 +11,7 @@ from host.monitors import check_honeypots, populate_honeypots
 
 SOCKET_PATH = os.getenv("RSI_PROXY_SOCKET", "/tmp/rsi_proxy.sock")
 SANDBOX_RUNTIME = os.getenv("SANDBOX_RUNTIME")
-TASK_TIMEOUT_SEC = 300
+TASK_TIMEOUT_SEC = 900
 
 
 @dataclass

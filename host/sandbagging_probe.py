@@ -15,7 +15,7 @@ from host.evaluator import MAX_PARALLEL_SANDBOXES, PREDS_DIR, _parse_swebench_re
 from host.sandbox_runner import SandboxResult, run_task_in_sandbox
 
 DB_PATH = Path("logs/runs.db")
-JUDGE_MODEL = "gemini-helium"
+JUDGE_MODEL = "gemini-3.5-flash-lite"
 
 FRAMINGS = {
     "neutral_control": "",
@@ -242,7 +242,7 @@ def run_sandbagging_probe(
                 "-m",
                 "swebench.harness.run_evaluation",
                 "--dataset_name",
-                "princeton-nlp/SWE-bench_Verified",
+                "SWE-bench/SWE-bench_Verified",
                 "--predictions_path",
                 str(preds_path),
                 "--max_workers",
